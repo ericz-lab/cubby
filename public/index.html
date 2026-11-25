@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="waivers" content="icon-tiles: topic folders are illustrated cards from the style-book folders-light template">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cubby</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<script>
+// Theme and language before first paint (no flash). Theme: ?theme= → saved choice → system.
+// Language: ?lang= (the panel's hint) → saved choice → browser languages → English.
+(function () {
+  var d = document.documentElement, q = new URLSearchParams(location.search)
+  var get = function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+  var t = q.get('theme') || get('cubby.theme')
+  if (t === 'light' || t === 'dark') d.dataset.theme = t
+  var l = q.get('lang') || get('cubby.lang') || ((navigator.languages || [navigator.language]).find(function (x) { return /^(zh|en)/i.test(x) }) || 'en')
+  d.lang = /^zh/i.test(l) ? 'zh-CN' : 'en'
+})()
+</script>
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script>(function(){var s=document.createElement("script");s.src="/_space/usage.js";s.defer=true;document.head.appendChild(s)})()</script>
+<script>(function(){var s=document.createElement("script");s.src="/_space/feedback.js";s.defer=true;document.head.appendChild(s)})()</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-x" viewBox="0 0 24 24"><path d="M4.5 4h4.2l10.8 16h-4.2z" fill="currentColor"/><path d="M19 4l-6.2 7M5 20l6.2-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="g-webpage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5S14.6 18.1 12 20.5C9.4 18.1 8.2 15.3 8.2 12S9.4 5.9 12 3.5z"/></g></symbol>
+  <symbol id="g-video" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 9.3v5.4l4.4-2.7z" fill="currentColor"/></symbol>
+  <symbol id="g-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18"/></g><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="g-text" viewBox="0 0 24 24"><path d="M5 6.5h14M5 10.5h14M5 14.5h10M5 18.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side" data-i18n-label="topics">
+    <div class="ws">
+      <img class="logo" src="/icon.svg" alt="" width="30" height="30">
+      <div class="ws-name"><b>Cubby</b><small id="wsCount"></small></div>
+      <button class="icon-btn side-close" type="button" id="sideClose" data-i18n-label="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label class="search">
+      <span class="vh" data-i18n="search"></span>
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" data-i18n-ph="searchShort">
+      <kbd id="searchKey" aria-hidden="true">/</kbd>
+    </label>
+    <nav class="side-nav">
+      <ul id="navTop"></ul>
+      <div class="sec"><span data-i18n="topics"></span></div>
+      <ul class="tree" id="tree"></ul>
+    </nav>
+    <div class="side-foot">
+      <div class="classify" id="classify"></div>
+      <div class="row">
+        <div class="lang" role="group" data-i18n-label="langSwitch">
+          <button type="button" data-lang="zh">中</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="tbtn" type="button" id="themeBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15a7.5 7.5 0 0 0 0-15z" fill="currentColor" stroke="none"/></svg><span id="themeLabel"></span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="crumb-bar">
+      <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-controls="side" aria-expanded="false" data-i18n-label="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <nav class="crumb" id="crumb" data-i18n-label="breadcrumb"></nav>
+      <button class="icon-btn search-btn" type="button" id="searchBtn" data-i18n-label="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <form class="capture" id="capture" autocomplete="off">
+        <div class="ctl" id="capField">
+          <!-- the "+" adds pictures and videos: the file input itself lies over it (transparent), so a tap lands on
+               the real control and the phone opens its photo library or camera with no script in between -->
+          <span class="cap-add" id="capAdd">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <input id="capFile" type="file" accept="image/*,video/*" multiple data-i18n-label="addPictures" data-i18n-title="addPictures">
+          </span>
+          <input id="capInput" type="text" data-i18n-ph="capture" data-i18n-label="capture">
+        </div>
+        <button class="btn btn-primary" type="submit" id="saveBtn" data-i18n="save"></button>
+        <ul class="cap-tray" id="capTray" data-i18n-label="picturesToKeep" hidden></ul>
+      </form>
+    </header>
+    <p class="cap-msg" id="capMsg" aria-live="polite"></p>
+
+    <div class="content">
+      <header class="page-head">
+        <div class="page-title"><h1 id="catName"></h1><span class="n" id="catCount"></span></div>
+        <p class="page-desc" id="catDesc"></p>
+      </header>
+
+      <section class="folders-sec" id="foldersSec" hidden>
+        <h2 id="foldersH"></h2>
+        <div class="folders" id="folders"></div>
+      </section>
+
+      <section class="feed-sec">
+        <div class="feed-head">
+          <h2 id="feedH"></h2>
+          <div class="seg" role="group" id="typeSeg"></div>
+          <button class="btn filter-btn" type="button" id="filterBtn" aria-controls="sheet" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="filterBtnLabel"></span></button>
+          <div class="views" role="group" id="viewSeg"></div>
+        </div>
+        <div class="tagchips" id="tagchips" role="group"></div>
+        <div id="list" class="feed" data-state="loading" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<aside class="reader" id="reader" aria-labelledby="rTitle" inert>
+  <div class="r-bar">
+    <button class="tbtn r-back" type="button" data-close-reader>
+      <svg class="i ph" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      <svg class="i pc" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="close"></span>
+    </button>
+    <span class="r-nav">
+      <button class="icon-btn" type="button" id="rPrev" data-i18n-label="prevItem"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <span class="pos num" id="rPos"></span>
+      <button class="icon-btn" type="button" id="rNext" data-i18n-label="nextItem"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </span>
+  </div>
+  <div class="r-scroll" id="rScroll"><article class="r-body" id="rBody"></article></div>
+  <div class="r-actions" id="rActions"></div>
+</aside>
+
+<button class="scrim" id="scrim" type="button" tabindex="-1" data-i18n-label="close"></button>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH" inert>
+  <h2 id="sheetH" data-i18n="filterByType"></h2>
+  <ul id="sheetList"></ul>
+</div>
+<dialog class="dlg" id="dlg"></dialog>
+<dialog class="zoom" id="zoom" aria-labelledby="zoomTitle"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+
+<script src="/md.js"></script>
+<script src="/annotate.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

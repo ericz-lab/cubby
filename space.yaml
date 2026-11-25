@@ -1,0 +1,58 @@
+# ai-space app manifest (spec 1, see the ai-space docs: app-spec.md). The app also runs on its own: see README.md.
+spec: 1
+name: cubby
+title: Cubby
+description: Keeps anything in one place on your own machine (web pages with a full snapshot, X posts, pictures, notes and videos), with AI summaries, tags and topics through the Space's model service.
+icon: icon.svg
+url: /?lang={lang}
+status: active
+
+# One process: the page, the API and the background fetcher. Binds 127.0.0.1 only.
+service:
+  command: bun src/index.ts
+  port: 9192
+  health: /healthz
+  env:
+    SUMMARY_LANGUAGE: Chinese (Simplified)
+
+# One SQLite file; snapshots, pictures and videos are files under SPACE_APP_DATA_DIR/files.
+storage:
+  database: sqlite
+
+# Model calls go through the Space's model service; only the tiers are declared.
+# analyze: summary, tags and title for one item; taxonomy: design the topic tree from the whole library (rare, deep);
+# classify: sort a batch of items into the topic tree.
+model:
+  tags:
+    analyze: intermediate
+    taxonomy: advanced
+    classify: intermediate
+
+skills:
+  - path: skills/cubby
+
+provides:
+  save:
+    description: Keep a link (web page, X post, video), a picture given by URL, or a piece of text. Body { url? , text?, note? }.
+    http: { method: POST, path: /api/save }
+    timeout: 30s
+  search:
+    description: Find kept items by words. Body { q, type?, days?, limit? }; answers { items } with a page link each.
+    http: { method: POST, path: /api/search }
+    timeout: 30s
+  capture-image:
+    http: { method: POST, path: /api/capture/image }
+    timeout: 30s
+    capture:
+      kinds: [image]
+      title: Cubby
+      i18n: { zh: { title: Cubby 收藏 } }
+
+deploy:
+  install: [bun install --frozen-lockfile]
+  check: bun test
+
+i18n:
+  zh:
+    title: Cubby 万能收藏
+    description: 把网页（含完整快照）、X 帖子、图片、文字和视频收在自己电脑上，AI 经空间的模型服务写摘要、打标签、归主题。
