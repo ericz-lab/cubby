@@ -37,9 +37,9 @@ To get summaries outside a Space, point `SPACE_API_URL` and `SPACE_APP_TOKEN` at
 
 ## In an ai-space Space
 
-`space.yaml` declares the following:
+`space.yaml` (a source deployment) and `space.release.yaml` (the package) declare the following:
 
-- the service on port 9192;
+- the service, on port 9192 in a source deployment;
 - a SQLite database;
 - the model tiers (`analyze`, `taxonomy`, `classify`);
 - the `cubby` skill;
@@ -48,7 +48,13 @@ To get summaries outside a Space, point `SPACE_API_URL` and `SPACE_APP_TOKEN` at
   - `search` at `POST /api/search`;
   - `capture-image` for the Space's capture hook.
 
-To install it, put the repository (or a link to it) under `<workspace>/apps/cubby` and run `space app sync`.
+Install it from the app catalog in the Space's panel, or with:
+
+```sh
+space app install cubby
+```
+
+The package gets its port from the Space and writes it to `service.port` in its data directory, where the CLI finds it. To run it from source with the fixed port instead, put the repository under `<workspace>/apps/cubby` and run `space app sync`.
 
 ## Command line
 

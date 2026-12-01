@@ -6,6 +6,7 @@ description: Keeps anything in one place on your own machine (web pages with a f
 icon: icon.svg
 url: /?lang={lang}
 status: active
+repo: https://github.com/ericz-lab/cubby.git
 
 # One process: the page, the API and the background fetcher. Binds 127.0.0.1 only.
 service:

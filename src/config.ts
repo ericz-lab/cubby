@@ -11,6 +11,9 @@ const num = (k: string, d: number) => {
   return Number.isFinite(v) && v > 0 ? v : d;
 };
 
+/** Where the service writes its port, under its data directory: ai-space gives an installed package a new one at each start. */
+export const PORT_FILE = "service.port";
+
 export interface Config {
   port: number;
   dataDir: string;

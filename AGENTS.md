@@ -20,7 +20,8 @@ A local "keep anything" app. One Bun process serves the page and the API, and fe
 | `src/model.ts` | The client for the Space's model service, and the analysis prompt and its parser. |
 | `src/taxonomy.ts` | The topic tree and classification. |
 | `src/server.ts` | HTTP routes. Every error is `{ok:false, error:<code>}`. |
-| `src/cli.ts` | The CLI, which goes through HTTP only. |
+| `src/cli.ts` | The CLI, which goes through HTTP only. Without `SERVER_URL` or `PORT` it reads the port the service wrote to `<workspace>/data/cubby/service.port`. |
+| `space.release.yaml` | The package's declaration (spec 2). Its components equal `space.yaml`'s; `src/release.test.ts` checks. A `v<version>` tag publishes it (`.github/workflows/release.yml`). |
 | `public/` | The page as plain browser JS (no build step), with its tests next to it (`*.test.js`, never served). `i18n.js` holds the zh/en dictionary. |
 | `skills/cubby/SKILL.md` | The agent skill. |
 
@@ -42,6 +43,7 @@ The name appears in a handful of places. To rename the app (for example to `foo`
 
 1. `src/config.ts`: `APP = "foo"`. This sets the default database file name and the `DATABASE_URL_FOO` override.
 2. `package.json` `name`; `space.yaml` `name`, `title`, `capture.title`, and the `i18n` titles.
+   Do the same in `space.release.yaml`.
 3. `public/app.js`: `APP` and `APP_TITLE`, which also set the localStorage key prefix. Also `public/index.html`: `<title>`, the sidebar name, and the `cubby.theme` / `cubby.lang` keys in the inline script.
 4. `skills/cubby/` → `skills/foo/`, with its `name:` and text.
 5. README, this file, and the log line in `src/index.ts`.

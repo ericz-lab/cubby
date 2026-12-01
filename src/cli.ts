@@ -10,11 +10,23 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { APP, PORT_FILE } from "./config";
 
 export const CHAT_WINDOW_MS = 30 * 60 * 1000;
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm|3gp|mkv)$/i;
 
-export const baseUrl = () => (process.env.SERVER_URL || `http://127.0.0.1:${process.env.PORT || 9192}`).replace(/\/+$/, "");
+/**
+ * The port the service wrote at its start, in the workspace this file is installed in (<workspace>/apps/<app>/src).
+ * SPACE_APP_DATA_DIR is not used: in another app's agent run it is that app's directory.
+ */
+export function assignedPort(workspace = path.resolve(import.meta.dir, "../../..")): string | null {
+  try {
+    const port = fs.readFileSync(path.join(workspace, "data", APP, PORT_FILE), "utf8").trim();
+    return /^\d{1,5}$/.test(port) ? port : null;
+  } catch { return null; }
+}
+
+export const baseUrl = () => (process.env.SERVER_URL || `http://127.0.0.1:${process.env.PORT || assignedPort() || 9192}`).replace(/\/+$/, "");
 
 export function parseArgs(argv: string[]) {
   const words: string[] = [], flags: Record<string, string | true> = {};

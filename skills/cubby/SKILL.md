@@ -13,7 +13,7 @@ Cubby keeps links, text, pictures and videos. For each link it fetches the page 
 ## Where it is
 
 - The app directory is the one holding this skill's `skills/` folder: `SPACE_APP_DIR` inside a Space, else `${SPACE_HOME:-~/.ai-space}/apps/cubby`. The CLI is `bun src/cli.ts` there.
-- Service: `SERVER_URL` when set, else `http://127.0.0.1:${PORT:-9192}`. If the CLI says the service is not answering, say so; do not start a second copy.
+- Service: `SERVER_URL` when set, else `PORT` on 127.0.0.1, else the port the running service wrote to `<workspace>/data/cubby/service.port`, else 9192; the CLI works it out. If the CLI says the service is not answering, say so; do not start a second copy.
 - The page to give the person: the base URL the CLI prints (`page: …`); one item is `<base>/?item=<id, URL-encoded>`.
 
 ## What to do
