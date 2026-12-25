@@ -150,6 +150,15 @@ $$('[data-lang]').forEach((b) => b.onclick = () => {
   if (S.open) renderReader()
 })
 
+// In the system bar the panel's language and theme hold, and change while the page is open; they are not saved.
+addEventListener('space-bar', (e) => {
+  theme = e.detail.theme
+  if (e.detail.lang === lang) return renderTheme()
+  lang = e.detail.lang
+  applyStatic(); renderAll()
+  if (S.open) renderReader()
+})
+
 // ---------- loading ----------
 let listRequest = 0
 async function loadList() {

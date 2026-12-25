@@ -103,6 +103,9 @@ main{min-width:0}
 /* sidebar */
 .side{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 12px 14px}
 .ws{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
+/* Inside Space its own bar has the name and the switches; in a drawer the row keeps its close button. */
+[data-bar="space"] .side-foot .row{display:none}
+@media (min-width:861px){[data-bar="space"] .ws{display:none}}
 .logo{width:30px;height:30px;display:block;flex:none}
 .ws-name{min-width:0;flex:1}
 .ws-name b{display:block;font-weight:550;line-height:1.2}

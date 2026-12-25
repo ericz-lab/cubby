@@ -18,6 +18,9 @@
   d.lang = /^zh/i.test(l) ? 'zh-CN' : 'en'
 })()
 </script>
+<!-- Inside Space the system bar stands over the page: the header marked data-space-bar folds away, and the
+     controls in it marked data-space-item move into that bar (docs/app-spec.md#the-system-bar in ai-space). -->
+<script>if (self !== top && /^space-bar /.test(name)) document.write('<script src="/_space/bar.js"><\/script>');</script>
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <script>(function(){var s=document.createElement("script");s.src="/_space/usage.js";s.defer=true;document.head.appendChild(s)})()</script>
@@ -35,8 +38,8 @@
 <div class="app">
   <aside class="side" id="side" data-i18n-label="topics">
     <div class="ws">
-      <img class="logo" src="/icon.svg" alt="" width="30" height="30">
-      <div class="ws-name"><b>Cubby</b><small id="wsCount"></small></div>
+      <img class="logo" data-space-bar src="/icon.svg" alt="" width="30" height="30">
+      <div class="ws-name" data-space-bar><b>Cubby</b><small id="wsCount"></small></div>
       <button class="icon-btn side-close" type="button" id="sideClose" data-i18n-label="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <label class="search">
@@ -52,7 +55,7 @@
     </nav>
     <div class="side-foot">
       <div class="classify" id="classify"></div>
-      <div class="row">
+      <div class="row" data-space-bar>
         <div class="lang" role="group" data-i18n-label="langSwitch">
           <button type="button" data-lang="zh">中</button>
           <button type="button" data-lang="en">EN</button>
